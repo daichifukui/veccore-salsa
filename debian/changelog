@@ -1,5 +1,5 @@
-veccore (0.7.0-1) UNRELEASED; urgency=medium
+veccore (0.7.0+ds1-1) experimental; urgency=medium
 
   * Initial release (Closes: #988525)
 
- -- Stephan Lachnit <stephanlachnit@debian.org>  Sat, 15 May 2021 22:34:09 +0200
+ -- Stephan Lachnit <stephanlachnit@debian.org>  Sun, 16 May 2021 18:50:03 +0200
