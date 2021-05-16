@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+# Use Vc only on amd64, arm, arm64 and i386
+ENABLE_VC_BACKEND=ON
+ifeq (,$(filter $(DEB_HOST_ARCH),amd64 arm arm64 i386))
+	ENABLE_VC_BACKEND=OFF
+endif
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DVC=${ENABLE_VC_BACKEND}
