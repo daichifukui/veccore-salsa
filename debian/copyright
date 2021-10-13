@@ -2,7 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: VecCore
 Upstream-Contact: Guilherme Amadio <amadio@cern.ch>
 Source: https://github.com/root-project/veccore
-Files-Excluded: bench/gbench/* test/gtest/*
+Files-Excluded: builtins/*
 Comment: Removed thirdparty test dependencies from tarball
 
 Files: *
