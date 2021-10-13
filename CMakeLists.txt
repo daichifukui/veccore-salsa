@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.9)
 
 include(cmake/RecordCmdLine.cmake)
 
-project(VecCore LANGUAGES C CXX VERSION 0.7.0
+project(VecCore LANGUAGES C CXX VERSION 0.8.0
     DESCRIPTION "C++ Library for Portable SIMD Vectorization")
 
 set(CMAKE_CXX_STANDARD 11 CACHE STRING "C++ ISO Standard")
@@ -18,8 +18,10 @@ option(BUILD_DOCS       "Build doxygen documentation")
 option(BUILD_BENCHMARKS "Build binaries for performance benchmarking")
 option(BUILD_TESTING    "Build test binaries and create test target")
 
-option(BUILD_UMESIMD  "Build UME::SIMD library from source")
-option(BUILD_VC       "Build Vc library from source")
+option(BUILD_GOOGLETEST  "Build GoogleTest from source")
+option(BUILD_GOOGLEBENCH "Build Google benchmark from source")
+option(BUILD_UMESIMD     "Build UME::SIMD library from source")
+option(BUILD_VC          "Build Vc library from source")
 
 include(CompilerSetup)
 
