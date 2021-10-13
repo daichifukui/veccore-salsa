@@ -1,14 +1,32 @@
-# VecCore Tests
+cmake_minimum_required(VERSION 3.10 FATAL_ERROR)
 
-add_subdirectory(gtest EXCLUDE_FROM_ALL)
+option(DETAILED_TEST_REPORT "Report fine grained test results" OFF)
 
 if (CUDA)
   add_subdirectory(cuda)
 endif()
 
-foreach(target align backend math limits traits)
-  set(src ${target}.cc)
-  add_executable(${target} ${src})
-  target_link_libraries(${target} gtest VecCore)
-  add_test(${target} ${target})
-endforeach()
+find_package(GTest REQUIRED)
+
+include(GoogleTest)
+
+add_executable(test-backends
+  align.cc
+  arithmetics.cc
+  constructors.cc
+  interface.cc
+  limits.cc
+  mask.cc
+  math.cc
+  traits.cc
+)
+
+target_link_libraries(test-backends
+  GTest::GTest GTest::Main VecCore)
+
+if(DETAILED_TEST_REPORT)
+  gtest_discover_tests(test-backends NO_PRETTY_TYPES)
+else()
+  add_test(NAME test-backends
+    COMMAND test-backends --gtest_brief=1)
+endif()

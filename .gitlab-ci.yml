@@ -1,13 +1,16 @@
 image: alpine
 
+variables:
+ BUILD_SITE: "GitLab CI"
+
 before_script:
   - apk update
   - apk upgrade
-  - apk add cmake make clang g++
+  - apk add cmake make patch clang g++
 
 .script: &script
   script:
-    - ctest -V -C Release -S cmake/TestVecCore.cmake
+    - ctest -VV -S cmake/TestVecCore.cmake,SSE3
 
 stages:
   - build
