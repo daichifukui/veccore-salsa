@@ -10,7 +10,7 @@ Copyright: 2014-2021 ROOT project <https://github.com/root-project>
 License: Apache-2.0
 
 Files: debian/*
-Copyright: 2021 Stephan Lachnit <stephanlachnit@debian.org>
+Copyright: 2021-2022 Stephan Lachnit <stephanlachnit@debian.org>
 License: Apache-2.0
 
 License: Apache-2.0
