@@ -1,43 +1,41 @@
-set(CTEST_PROJECT_NAME "VecCore")
+cmake_minimum_required(VERSION 3.16...3.25)
 
-set(CTEST_DROP_METHOD "http")
-set(CTEST_DROP_SITE "cdash.cern.ch")
-set(CTEST_DROP_LOCATION "/submit.php?project=VecCore")
-set(CTEST_DROP_SITE_CDASH TRUE)
+set(CTEST_PROJECT_NAME "VecCore")
 
 set(ENV{LANG} "C")
 set(ENV{LC_ALL} "C")
 
-set(CTEST_SOURCE_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/..")
-set(CTEST_BINARY_DIRECTORY "${CTEST_SOURCE_DIRECTORY}/build")
-
-ctest_empty_binary_directory("${CTEST_BINARY_DIRECTORY}")
-
-if(MEMCHECK)
-  find_program(CTEST_MEMORYCHECK_COMMAND NAMES valgrind)
+if(CDASH)
+  set(CTEST_DROP_METHOD "http")
+  set(CTEST_DROP_SITE "cdash.cern.ch")
+  set(CTEST_DROP_LOCATION "/submit.php?project=VecCore")
+  set(CTEST_DROP_SITE_CDASH TRUE)
 endif()
 
 if(NOT DEFINED CTEST_SITE)
-  if(DEFINED ENV{BUILD_SITE})
-    set(CTEST_SITE $ENV{BUILD_SITE})
+  site_name(CTEST_SITE)
+  if(EXISTS "/etc/os-release")
+    file(STRINGS "/etc/os-release" OSPN REGEX "^PRETTY_NAME=.*$")
+    string(REGEX REPLACE "PRETTY_NAME=\"(.*)\"$" "\\1" DISTRO "${OSPN}")
+    string(APPEND CTEST_SITE " (${DISTRO} ${CMAKE_SYSTEM_PROCESSOR})")
   else()
-    site_name(CTEST_SITE)
+    cmake_host_system_information(RESULT OS_NAME QUERY OS_NAME)
+    cmake_host_system_information(RESULT OS_VERSION QUERY OS_VERSION)
+    string(APPEND CTEST_SITE " (${OS_NAME} ${OS_VERSION} ${CMAKE_SYSTEM_PROCESSOR})")
   endif()
 endif()
 
-if(NOT DEFINED CTEST_CONFIGURATION_TYPE)
-  set(CTEST_CONFIGURATION_TYPE RelWithDebInfo)
+cmake_host_system_information(RESULT
+  NCORES QUERY NUMBER_OF_PHYSICAL_CORES)
+cmake_host_system_information(RESULT
+  NTHREADS QUERY NUMBER_OF_LOGICAL_CORES)
+
+if(NOT DEFINED ENV{CMAKE_BUILD_PARALLEL_LEVEL})
+  set(ENV{CMAKE_BUILD_PARALLEL_LEVEL} ${NTHREADS})
 endif()
 
-if(PARALLEL)
-  cmake_host_system_information(RESULT
-    NCORES QUERY NUMBER_OF_PHYSICAL_CORES)
-  if(NOT DEFINED ENV{CMAKE_BUILD_PARALLEL_LEVEL})
-    set(ENV{CMAKE_BUILD_PARALLEL_LEVEL} ${NCORES})
-  endif()
-  if(NOT DEFINED ENV{CMAKE_BUILD_PARALLEL_LEVEL})
-    set(ENV{CTEST_PARALLEL_LEVEL} ${NCORES})
-  endif()
+if(NOT DEFINED ENV{CTEST_PARALLEL_LEVEL})
+  set(ENV{CTEST_PARALLEL_LEVEL} ${NCORES})
 endif()
 
 if(DEFINED ENV{CMAKE_GENERATOR})
@@ -52,20 +50,54 @@ else()
     CTEST_CMAKE_GENERATOR "${CMAKE_SYSTEM_INFORMATION}")
 endif()
 
-if(NOT DEFINED CTEST_BUILD_NAME)
-  execute_process(COMMAND ${CMAKE_COMMAND} --system-information
-    OUTPUT_VARIABLE CMAKE_SYSTEM_INFORMATION ERROR_VARIABLE ERROR)
-  if(ERROR)
-    message(FATAL_ERROR "Could not detect default configuration")
+if(NOT DEFINED CTEST_CONFIGURATION_TYPE)
+  if(DEFINED ENV{CMAKE_BUILD_TYPE})
+    set(CTEST_CONFIGURATION_TYPE $ENV{CMAKE_BUILD_TYPE})
+  else()
+    set(CTEST_CONFIGURATION_TYPE RelWithDebInfo)
   endif()
-  string(REGEX REPLACE ".+CMAKE_CXX_COMPILER_ID \"([-0-9A-Za-z ]+)\".*$" "\\1"
-    COMPILER_ID "${CMAKE_SYSTEM_INFORMATION}")
-  string(REGEX REPLACE ".+CMAKE_CXX_COMPILER_VERSION \"([^\"]+)\".*$" "\\1"
-    COMPILER_VERSION "${CMAKE_SYSTEM_INFORMATION}")
-  set(CTEST_BUILD_NAME "${CMAKE_SYSTEM_NAME} ${CMAKE_SYSTEM_PROCESSOR}")
-  set(CTEST_BUILD_NAME "${CTEST_BUILD_NAME} ${COMPILER_ID} ${COMPILER_VERSION}")
-  set(CTEST_BUILD_NAME "${CTEST_BUILD_NAME} ${CTEST_CONFIGURATION_TYPE}")
-  set(CTEST_BUILD_NAME "${CTEST_BUILD_NAME} ${CTEST_SCRIPT_ARG}")
+endif()
+
+if(DEFINED CTEST_SCRIPT_ARG)
+  set(TARGET_ISA ${CTEST_SCRIPT_ARG})
+else()
+  set(TARGET_ISA Native)
+endif()
+
+set(CTEST_BUILD_NAME "${CMAKE_SYSTEM_NAME}")
+
+execute_process(COMMAND ${CMAKE_COMMAND} --system-information
+  OUTPUT_VARIABLE CMAKE_SYSTEM_INFORMATION ERROR_VARIABLE ERROR)
+
+if(ERROR)
+  message(FATAL_ERROR "Cannot detect system information")
+endif()
+
+string(REGEX REPLACE ".+CMAKE_CXX_COMPILER_ID \"([-0-9A-Za-z ]+)\".*$" "\\1"
+  COMPILER_ID "${CMAKE_SYSTEM_INFORMATION}")
+string(REPLACE "GNU" "GCC" COMPILER_ID "${COMPILER_ID}")
+
+string(REGEX REPLACE ".+CMAKE_CXX_COMPILER_VERSION \"([^\"]+)\".*$" "\\1"
+  COMPILER_VERSION "${CMAKE_SYSTEM_INFORMATION}")
+
+string(APPEND CTEST_BUILD_NAME " ${COMPILER_ID} ${COMPILER_VERSION}")
+string(APPEND CTEST_BUILD_NAME " ${CTEST_CONFIGURATION_TYPE}")
+string(APPEND CTEST_BUILD_NAME " ${TARGET_ISA}")
+
+if(NOT DEFINED CTEST_SOURCE_DIRECTORY)
+  set(CTEST_SOURCE_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/..")
+endif()
+
+if(NOT DEFINED CTEST_BINARY_DIRECTORY)
+  get_filename_component(CTEST_BINARY_DIRECTORY "$ENV{PWD}/build" REALPATH)
+endif()
+
+if(EXISTS "${CTEST_BINARY_DIRECTORY}")
+  ctest_empty_binary_directory("${CTEST_BINARY_DIRECTORY}")
+endif()
+
+if(MEMCHECK)
+  find_program(CTEST_MEMORYCHECK_COMMAND NAMES valgrind)
 endif()
 
 set(CMAKE_ARGS
@@ -76,14 +108,27 @@ set(CMAKE_ARGS
   -DBUILD_UMESIMD=${UNIX}
   -DBUILD_VC=${UNIX}
   -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=${WIN32}
-  -DTARGET_ISA=${CTEST_SCRIPT_ARG}
+  -DTARGET_ISA=${TARGET_ISA}
   $ENV{CMAKE_ARGS}
   ${CMAKE_ARGS}
 )
 
-ctest_start(Continuous)
+if(NOT DEFINED MODEL)
+  set(MODEL Experimental)
+endif()
+
+ctest_read_custom_files("${CTEST_SOURCE_DIRECTORY}")
+
+ctest_start(${MODEL})
 ctest_configure(OPTIONS "${CMAKE_ARGS}")
+
+ctest_read_custom_files("${CTEST_BINARY_DIRECTORY}")
+list(APPEND CTEST_NOTES_FILES ${CTEST_BINARY_DIRECTORY}/CMakeCache.txt)
+
 ctest_build()
 ctest_test()
 ctest_memcheck()
-ctest_submit()
+
+if(CDASH)
+  ctest_submit()
+endif()
