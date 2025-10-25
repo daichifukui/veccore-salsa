@@ -5,7 +5,7 @@ Uploaders: Stephan Lachnit <stephanlachnit@debian.org>
 Build-Depends:
  debhelper-compat (= 13),
  cmake,
-Standards-Version: 4.6.2
+Standards-Version: 4.7.2
 Section: libs
 Homepage: https://github.com/root-project/veccore
 Vcs-Browser: https://salsa.debian.org/science-team/veccore
