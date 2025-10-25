@@ -1,0 +1,16 @@
+From: Guilherme Amadio <amadio@cern.ch>
+Subject: Fix typo in ScalarWrapper backend
+Origin: upstream, https://github.com/root-project/veccore/commit/247b9c6bd48a26b298a73683bb6015b08829ca70
+Bug-Debian: https://bugs.debian.org/1098061
+    
+--- a/include/VecCore/Backend/ScalarWrapper.h
++++ b/include/VecCore/Backend/ScalarWrapper.h
+@@ -154,7 +154,7 @@
+   WrappedScalar(const T *const val_ptr) : fVal(*val_ptr) {}
+ 
+   VECCORE_ATT_HOST_DEVICE
+-  WrappedScalar(const WrappedScalar *const s) : fVal(s->val_ptr) {}
++  WrappedScalar(const WrappedScalar *const s) : fVal(s->fVal) {}
+ 
+   /* allow type conversion from other scalar types at initialization */
+   template <typename Type, class = typename std::enable_if<std::is_integral<Type>::value>::type>
