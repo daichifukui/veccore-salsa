@@ -3,14 +3,19 @@ Upstream-Name: VecCore
 Upstream-Contact: Guilherme Amadio <amadio@cern.ch>
 Source: https://github.com/root-project/veccore
 Files-Excluded: builtins/*
-Comment: Removed thirdparty test dependencies from tarball
+Comment: builtins/ holds bundled copies of googletest and Google benchmark,
+ used only by the upstream tests and benchmarks, and CMake scripts that
+ download Vc and UMESIMD at build time. None of them is needed to build
+ the package, so they are removed from the tarball.
 
 Files: *
-Copyright: 2014-2023 ROOT project <https://github.com/root-project>
+Copyright: 2014-2026 ROOT project <https://github.com/root-project>
 License: Apache-2.0
 
 Files: debian/*
 Copyright: 2021-2023 Stephan Lachnit <stephanlachnit@debian.org>
+           2025 Santiago Vila <sanvila@debian.org>
+           2026 Fukui Daichi <a.dog.will.talk@akane.waseda.jp>
 License: Apache-2.0
 
 License: Apache-2.0
