@@ -2,7 +2,8 @@ Source: veccore
 Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>
 Uploaders: Stephan Lachnit <stephanlachnit@debian.org>
 Build-Depends:
- debhelper-compat (= 13),
+ debhelper-compat (= 14),
+ dh-sequence-single-binary,
  cmake,
 Standards-Version: 4.7.2
 Section: libs
@@ -14,8 +15,6 @@ Package: veccore-dev
 Section: libdevel
 Architecture: any
 Multi-Arch: same
-Depends:
- ${misc:Depends},
 Recommends:
  vc-dev [any-amd64 any-arm any-arm64 any-i386],
 Description: simple abstraction layer on top of other vectorization libraries
